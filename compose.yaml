@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: econpulse-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ECONPULSE_DATABASE_URL: postgresql://econpulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/econpulse
+      ECONPULSE_DATASET_DIR: /data/EconPulse_AI_Dataset
+      ECONPULSE_NEWS_PROVIDER: dataset
+      ECONPULSE_MARKET_PROVIDER: dataset
+      ECONPULSE_DATASET_MODE: FULL
+    volumes:
+      - ./data/EconPulse_AI_Dataset:/data/EconPulse_AI_Dataset:ro
+    command:
+      - python
+      - -m
+      - econpulse.cli
+      - --universe
+      - ALL
+      - --start
+      - "2025-11-24"
+      - --end
+      - "2026-11-23"
+    restart: "no"
+
+  postgres:
+    image: postgres:16
+    container_name: econpulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: econpulse
+      POSTGRES_USER: econpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - econpulse_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U econpulse -d econpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  econpulse_postgres_data:

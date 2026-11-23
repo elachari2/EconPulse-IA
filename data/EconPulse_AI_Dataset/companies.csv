@@ -1,0 +1,11 @@
+ticker,company_name,sector,industry,exchange,country
+AAPL,Apple Inc.,Technology,Consumer Electronics,NASDAQ,USA
+MSFT,Microsoft Corporation,Technology,Software,NASDAQ,USA
+NVDA,NVIDIA Corporation,Technology,Semiconductors,NASDAQ,USA
+AMZN,Amazon.com Inc.,Consumer Discretionary,E-Commerce,NASDAQ,USA
+TSLA,Tesla Inc.,Consumer Discretionary,Automotive,NASDAQ,USA
+JPM,JPMorgan Chase & Co.,Financials,Banking,NYSE,USA
+BAC,Bank of America Corp.,Financials,Banking,NYSE,USA
+XOM,Exxon Mobil Corporation,Energy,Oil & Gas,NYSE,USA
+CVX,Chevron Corporation,Energy,Oil & Gas,NYSE,USA
+META,Meta Platforms Inc.,Communication Services,Social Media,NASDAQ,USA
