@@ -59,7 +59,7 @@ def clean_news(frame: pd.DataFrame) -> pd.DataFrame:
     result["quality_status"] = result["invalid_fields"].map(
         lambda value: "invalid" if value else "valid"
     )
-    return result.drop_duplicates(subset=["url"])
+    return result
 
 
 def clean_market(frame: pd.DataFrame) -> pd.DataFrame:
@@ -120,6 +120,4 @@ def clean_market(frame: pd.DataFrame) -> pd.DataFrame:
     result["invalid_fields"] = invalid_fields
     result["quality_status"] = quality_statuses
 
-    return result.drop_duplicates(
-        subset=["symbol", "date", "interval"]
-    )
+    return result

@@ -87,6 +87,30 @@ def test_http_client_handles_http_quota():
         client.get("https://example.invalid")
 
 
+def test_http_client_accepts_list_json_response():
+    client = HTTPClient(timeout=0.1, max_retries=1)
+
+    class ListResponse:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return [{"id": 1, "headline": "Finnhub item"}]
+
+    class ListSession:
+        def get(self, *args, **kwargs):
+            del args, kwargs
+            return ListResponse()
+
+    client.session = ListSession()
+
+    assert client.get("https://example.invalid") == [
+        {"id": 1, "headline": "Finnhub item"}
+    ]
+
+
 def test_csv_providers_load_real_demo_dataset(tmp_path):
     dataset_dir = tmp_path
     (dataset_dir / "companies.csv").write_text(

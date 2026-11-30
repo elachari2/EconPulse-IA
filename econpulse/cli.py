@@ -27,6 +27,7 @@ def main() -> None:
         settings = Settings(**{**settings.__dict__, "market_provider": args.market_provider})
     if args.database:
         settings = Settings(**{**settings.__dict__, "database_path": args.database})
+        settings = Settings(**{**settings.__dict__, "database_url": None})
     if args.database_url:
         settings = Settings(**{**settings.__dict__, "database_url": args.database_url})
     if args.dataset_mode:
@@ -59,6 +60,8 @@ def main() -> None:
     print(f"Rejected: {summary['rejected']}")
     print(f"Quarantined: {summary.get('quarantined', 0)}")
     print(f"Stored: {summary['stored']}")
+    print(f"News inserted/updated: {summary.get('news_inserted_or_updated', 0)}")
+    print(f"Market inserted/updated: {summary.get('market_inserted_or_updated', 0)}")
     print(f"Errors: {summary['errors']}")
     print(f"Status: {'FAILED' if summary['errors'] else 'SUCCESS'}")
     print(metadata.to_string(index=False))

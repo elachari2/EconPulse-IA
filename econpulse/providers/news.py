@@ -107,6 +107,8 @@ class NewsAPIProvider(NewsProvider):
                 params=params,
                 headers={"X-Api-Key": self.api_key},
             )
+            if not isinstance(payload, dict):
+                raise ValueError("NewsAPI response must be a JSON object")
             if payload.get("status") != "ok":
                 raise RuntimeError(payload.get("message", "NewsAPI returned an error"))
             for article in payload.get("articles", []):

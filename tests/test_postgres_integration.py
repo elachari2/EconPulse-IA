@@ -103,3 +103,57 @@ def test_postgres_invalid_market_row_is_quarantined():
     quarantined = store.upsert_quarantine(invalid, "market", "integration-test")
 
     assert quarantined == 1
+
+
+def test_postgres_financial_events_persistence():
+    from econpulse.storage.postgres import PostgresStore
+    from econpulse.intelligence.events import DetectedEvent
+
+    store = PostgresStore(DATABASE_URL)
+    event = DetectedEvent(
+        article_id="postgres-test-article",
+        fingerprint="postgres-test-article",
+        company="Apple",
+        symbol="AAPL",
+        sector="Technology",
+        event_type="Earnings",
+        event_description="Detected earnings reference",
+        summary="Apple announced quarterly earnings.",
+        importance="High",
+        extracted_entities={"amounts": ["$1 billion"], "percentages": [], "dates": []},
+        source="Synthetic test",
+        event_date="2026-01-01T00:00:00Z",
+        analysis_timestamp="2026-01-01T00:01:00Z",
+        provider="heuristic",
+        model="econpulse-rule-v1",
+        confidence=0.75,
+    )
+
+    assert store.upsert_financial_events([event]) == 1
+    frame = store.read_financial_events(category="Earnings", symbol="AAPL")
+    assert len(frame) >= 1
+
+
+def test_postgres_market_indicators_persistence():
+    from econpulse.storage.postgres import PostgresStore
+
+    store = PostgresStore(DATABASE_URL)
+    indicators = pd.DataFrame([{
+        "symbol": "AAPL",
+        "date": "2026-01-01T00:00:00Z",
+        "interval": "1d",
+        "close": 100.0,
+        "daily_return": None,
+        "sma_20": None,
+        "sma_50": None,
+        "ema_20": None,
+        "rsi_14": None,
+        "macd": None,
+        "macd_signal": None,
+        "macd_histogram": None,
+        "historical_volatility": None,
+    }])
+
+    assert store.upsert_market_indicators(indicators) == 1
+    frame = store.read_market_indicators("AAPL")
+    assert len(frame) >= 1

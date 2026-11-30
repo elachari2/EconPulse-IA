@@ -53,6 +53,8 @@ class EconPulsePipeline:
                 if self.settings.news_provider in {"csv", "dataset"}
                 else None
             ),
+            "news_inserted_or_updated": 0,
+            "market_inserted_or_updated": 0,
             "errors": [],
         }
         self.last_summary = summary
@@ -100,6 +102,42 @@ class EconPulsePipeline:
             logger.info("Step 3/6 - Validating and cleaning collected data")
             cleaned_news = clean_news(raw_news)
             cleaned_market = clean_market(raw_market)
+            known_symbols = set(symbols)
+            for index, row in cleaned_market.iterrows():
+                symbol = str(row.get("symbol") or "").strip().upper()
+                if symbol and symbol not in known_symbols:
+                    invalid_fields = [value for value in str(row.get("invalid_fields") or "").split(",") if value]
+                    invalid_fields.append("unknown_symbol")
+                    cleaned_market.at[index, "invalid_fields"] = ",".join(dict.fromkeys(invalid_fields))
+                    cleaned_market.at[index, "quality_status"] = "invalid"
+
+            known_names = {
+                str(lookup.get(symbol, {}).get("name", symbol)).lower()
+                for symbol in symbols
+            }
+            for index, row in cleaned_news.iterrows():
+                haystack = " ".join(
+                    str(row.get(field) or "")
+                    for field in ("title", "description", "query")
+                ).lower()
+                query = str(row.get("query") or "").strip().lower()
+                matches_known = (
+                    query in {symbol.lower() for symbol in symbols}
+                    or query in known_names
+                    or any(
+                        symbol.lower() in haystack or name in haystack
+                        for symbol, name in (
+                            (symbol, str(lookup.get(symbol, {}).get("name", symbol)).lower())
+                            for symbol in symbols
+                        )
+                    )
+                )
+                if not matches_known:
+                    invalid_fields = [value for value in str(row.get("invalid_fields") or "").split(",") if value]
+                    invalid_fields.append("unknown_symbol")
+                    cleaned_news.at[index, "invalid_fields"] = ",".join(dict.fromkeys(invalid_fields))
+                    cleaned_news.at[index, "quality_status"] = "invalid"
+
             invalid_news = cleaned_news.loc[
                 cleaned_news["quality_status"] != "valid"
             ].copy()
@@ -134,6 +172,8 @@ class EconPulsePipeline:
             summary["duplicates"] = int(news_duplicates + market_duplicates)
 
             logger.info("Step 5/6 - Persisting raw and cleaned data")
+            if hasattr(self.store, "begin"):
+                self.store.begin()
             self.store.upsert_raw_news(raw_news)
             self.store.upsert_raw_market(raw_market)
             self.store.upsert_metadata(metadata)
@@ -152,12 +192,21 @@ class EconPulsePipeline:
             news_stored = self.store.upsert_news(news)
             market_stored = self.store.upsert_market(market)
             summary["stored"] = int(news_stored + market_stored)
+            summary["news_inserted_or_updated"] = int(news_stored)
+            summary["market_inserted_or_updated"] = int(market_stored)
 
             logger.info("Step 6/6 - Recording execution summary")
             self.store.upsert_execution(summary)
+            if hasattr(self.store, "commit"):
+                self.store.commit()
             logger.info("Execution summary: %s", summary)
             return news, market, metadata
         except Exception as exc:
+            if hasattr(self.store, "rollback"):
+                try:
+                    self.store.rollback()
+                except Exception:
+                    logger.exception("Could not rollback the pipeline transaction")
             errors = summary["errors"]
             if isinstance(errors, list):
                 errors.append(f"{type(exc).__name__}: {exc}")

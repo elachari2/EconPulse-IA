@@ -19,7 +19,7 @@ class HTTPClient:
         *,
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | list[Any]:
         for attempt in range(1, self.max_retries + 1):
             try:
                 response = self.session.get(
@@ -32,8 +32,6 @@ class HTTPClient:
                     raise requests.HTTPError("API request quota exceeded", response=response)
                 response.raise_for_status()
                 payload = response.json()
-                if not isinstance(payload, dict):
-                    raise ValueError("API response must be a JSON object")
                 return payload
             except (requests.Timeout, requests.ConnectionError):
                 if attempt == self.max_retries:

@@ -5,7 +5,7 @@ from econpulse.processing.deduplicator import deduplicate_news
 from econpulse.processing.metadata import build_metadata
 
 
-def test_clean_news_removes_html_and_duplicate_urls():
+def test_clean_news_removes_html_without_deduplicating():
     frame = pd.DataFrame([
         {
             "title": "<b> Apple  update </b>",
@@ -25,8 +25,8 @@ def test_clean_news_removes_html_and_duplicate_urls():
 
     cleaned = clean_news(frame)
 
-    assert len(cleaned) == 1
-    assert cleaned.iloc[0]["title"] == "Apple update"
+    assert len(cleaned) == 2
+    assert set(cleaned["title"]) == {"Apple update"}
 
 
 def test_clean_market_normalizes_values():

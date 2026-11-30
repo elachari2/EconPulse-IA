@@ -1,4 +1,30 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: econpulse-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ECONPULSE_DATABASE_URL: postgresql://econpulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/econpulse
+      ECONPULSE_DATASET_DIR: /data/EconPulse_AI_Dataset
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: econpulse-frontend
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
   app:
     build:
       context: .

@@ -1,0 +1,54 @@
+:root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f4f7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1440px; margin: auto; padding: 32px; }
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { margin: 4px 0 24px; font-size: 34px; }
+h2 { margin: 0 0 16px; }
+.eyebrow { color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+button { border: 0; border-radius: 8px; background: #2563eb; color: white; padding: 10px 14px; cursor: pointer; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpis article { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+.kpis span { display: block; color: #64748b; } .kpis strong { display: block; margin-top: 8px; font-size: 28px; }
+.filters { display: grid; grid-template-columns: 2fr auto repeat(4, 1fr); gap: 8px; margin: 20px 0; }
+.filters input, .filters select { min-width: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: white; padding: 10px; }
+.charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.charts article, .table-section { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+.table-section { margin-top: 16px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; } th, td { border-bottom: 1px solid #e2e8f0; text-align: left; padding: 12px 8px; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: #f8fafc; }
+.high { color: #dc2626; } .medium { color: #d97706; } .low { color: #64748b; }
+.alert { background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+.empty { color: #64748b; }
+.details { position: fixed; right: 24px; top: 24px; bottom: 24px; width: 380px; background: white; border: 1px solid #cbd5e1; box-shadow: 0 16px 40px #64748b33; border-radius: 12px; padding: 24px; overflow-y: auto; }
+.details .close { float: right; background: #e2e8f0; color: #334155; }
+dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px; } dt { color: #64748b; }
+.app-nav { height: 58px; display: flex; align-items: center; gap: 8px; padding: 8px 32px; background: #172033; color: white; position: sticky; top: 0; z-index: 20; }
+.app-nav strong { margin-right: auto; font-size: 18px; }
+.app-nav button { background: transparent; color: #cbd5e1; }
+.app-nav button.active { background: #2563eb; color: white; }
+.market-filters { grid-template-columns: 2fr 1fr 1fr auto; }
+.market-charts { grid-template-columns: 1fr 1fr; }
+.market-charts .wide-chart { grid-column: 1 / -1; }
+.kpi-text { font-size: 18px !important; }
+.intelligence-filters { grid-template-columns: 1fr; max-width: 420px; }
+.intelligence-details { grid-template-columns: 160px 1fr; max-width: 700px; }
+.dashboard-filters { grid-template-columns: 1.2fr 1.2fr 1fr 1fr auto; }
+.dashboard-kpis { grid-template-columns: repeat(6, 1fr); }
+.dashboard-charts { grid-template-columns: repeat(2, 1fr); }
+.dashboard-charts .wide-chart { grid-column: 1 / -1; }
+.dashboard-date { color: #64748b; margin-top: -18px; }
+.intelligence-feed { margin-top: 16px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+.feed-list { display: grid; gap: 12px; }
+.feed-item { border-left: 4px solid #64748b; background: #f8fafc; border-radius: 8px; padding: 14px; }
+.feed-item.high { border-left-color: #dc2626; }
+.feed-item.medium { border-left-color: #d97706; }
+.feed-heading { display: flex; justify-content: space-between; }
+.insight-category { color: #2563eb; font-weight: 700; }
+.feed-item h3 { margin: 8px 0 6px; }
+.feed-item p { margin: 0 0 8px; }
+.feed-item small { color: #64748b; }
+.feed-item details { margin-top: 10px; }
+.feed-item pre { overflow-x: auto; background: #eef2f7; padding: 10px; border-radius: 6px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2,1fr); } .charts { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }

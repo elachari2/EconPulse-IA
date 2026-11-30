@@ -164,3 +164,89 @@ enrichment, deduplication, persistence, and demonstration. See
 [docs/TICKETS.md](docs/TICKETS.md) and
 [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for implementation
 scope and recorded validation evidence.
+
+## 16. Phase 3 — Financial Events
+
+The Ticket 3.2 API analyzes stored news with the local, explainable heuristic
+provider. It does not require an external LLM API.
+
+Start the full Phase 3 stack with Docker Compose:
+
+```powershell
+Copy-Item .env.example .env
+# Set POSTGRES_PASSWORD in .env
+docker compose up -d --build
+docker compose ps
+```
+
+Available services:
+
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:8000`
+- API health: `http://localhost:8000/api/health`
+- API documentation: `http://localhost:8000/docs`
+
+Run the event batch locally:
+
+```powershell
+python -m econpulse.api.__main__
+curl.exe -X POST http://localhost:8000/api/events/analyze/run
+```
+
+## 17. Phase 3 — Market Analysis
+
+Ticket 3.3 calculates:
+
+- SMA 20 and SMA 50.
+- EMA 20.
+- RSI 14 using Wilder smoothing.
+- MACD 12/26 with a 9-period signal line.
+- Daily close return.
+- 20-day annualized historical volatility using 252 trading days.
+
+The indicators are calculated by symbol, in chronological order, without future
+values. The implementation is in
+[econpulse/intelligence/indicators.py](econpulse/intelligence/indicators.py).
+
+Market API endpoints:
+
+- `GET /api/market/symbols`
+- `GET /api/market/prices/{symbol}`
+- `POST /api/market/indicators/{symbol}/calculate`
+- `GET /api/market/indicators/{symbol}`
+- `GET /api/market/combined/{symbol}`
+
+The React page is available through the `Market Analysis` navigation item on
+the frontend at `http://localhost:5173`.
+
+## 18. Phase 3 — Company and Sector Intelligence
+
+Ticket 3.4 aggregates news, detected events, sentiment annotations and
+technical indicators for each company and sector.
+
+Aggregation rules:
+
+- Company news is selected by ticker or normalized company query.
+- Sector news is selected from all companies assigned to that sector.
+- Sentiment averages use available annotations only.
+- Positive score is `+confidence`, negative score is `-confidence`, and neutral
+  score is `0`.
+- Companies without sentiment annotations are marked `no_data`.
+- Sector rankings are based on computed news, event and available sentiment
+  metrics, never invented values.
+
+API endpoints:
+
+- `GET /api/intelligence/company/{symbol}`
+- `GET /api/intelligence/company/{symbol}/sentiment`
+- `GET /api/intelligence/company/{symbol}/events`
+- `GET /api/intelligence/company/{symbol}/indicators`
+- `GET /api/intelligence/companies/compare?symbols=AAPL,MSFT`
+- `GET /api/intelligence/sector/{sector}`
+- `GET /api/intelligence/sector/{sector}/sentiment`
+- `GET /api/intelligence/sector/{sector}/events`
+- `GET /api/intelligence/sectors/compare`
+- `GET /api/intelligence/sectors/trends`
+
+The frontend provides `Company Intelligence` and `Sector Intelligence`
+navigation pages at `http://localhost:5173`.
