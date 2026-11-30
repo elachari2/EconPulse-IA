@@ -1,0 +1,81 @@
+name: CI – Tests & Validation Phase 3
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: econpulse
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: econpulse_test
+        ports: [5433:5432]
+        options: >-
+          --health-cmd "pg_isready -U econpulse -d econpulse_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install project + dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install -r requirements.txt
+          pip install .[dev]
+
+      - name: Verify Docker is functional
+        run: |
+          docker version
+          docker compose version
+
+      - name: Start test PostgreSQL via compose (compose.test.yaml)
+        run: |
+          docker compose -f compose.test.yaml up -d
+          for i in {1..6}; do
+            docker ps | grep econpulse-test-postgres && break
+            sleep 5
+          done
+
+      - name: Run test suite
+        env:
+          ECONPULSE_DATABASE_URL: postgresql://econpulse:testpassword@localhost:5433/econpulse_test
+        run: |
+          pytest -ra -vv
+
+      - name: Stop test containers
+        if: always()
+        run: |
+          docker compose -f compose.test.yaml down
+
+      - name: Upload pytest report (optional)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: ./**/pytest-*.xml
